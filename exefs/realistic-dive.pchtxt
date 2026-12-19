@@ -1,0 +1,87 @@
+// Realistic Dive 1.5 - Longshot 4.x and emulators, game 1.1.1 (build e0f3ccfa...)
+// Unlimited diving: hold the dive button = go down, hold the rise button = go up, nothing = stay at your depth.
+// Each swim stroke under water gives a burst of speed.
+// Animations: diving, swimming flat, waiting flat, rising.
+// Breath: diving no longer counts as "not under water" for the drowning rule, so the game applies its own rule while diving: its own depth threshold, its own damage, and no drowning with the Zora Tunic. The delay follows the scale: about 10 s without a scale, 20 s with the Silver Scale, 30 s with the Golden Scale. Surfacing resets it.
+// Gauge: the dive gauge of the game now empties with the breath instead of showing the depth. Its segments follow the scale: 3 without a scale, 6 with the Silver Scale, 9 with the Golden Scale.
+@nsobid-E0F3CCFAF50065AE4EA01EB5AEB13B1A45DA3348
+@flag offset_shift 0x100
+
+@enabled
+// call the hook instead of the dive movement (the hook calls it first) (was 34DF5094)
+0280E930 00DF5094
+// always evaluate the end-of-dive checks (was 0A000014)
+0280E960 0A000014
+// the stall timer no longer runs down (was 19000014)
+0280E9A0 19000014
+// no limit on the number of strokes (was 1F2003D5)
+0280EA18 1F2003D5
+// releasing the dive key no longer ends the dive (was E9031F2A)
+0280EA1C E9031F2A
+// no depth limit (was CBFFFF17)
+0280EA38 CBFFFF17
+// full horizontal speed under water (was half) (was 01102E1E)
+0280F2D0 01102E1E
+// diving no longer blocks events (was 2ADA9F36)
+00E58F40 D1FEFF17
+// the delay armed when going under: for the player it follows the scale (was 600340BD)
+006014B0 7014D994
+// timer copy: diving no longer counts as "not under water", so the delay is armed (was 80C8FF54)
+00601B84 44FEFF17
+// apply copy: diving no longer counts as "not under water", so the drowning starts (was 01C9FF54)
+00603840 1F2003D5
+// standalone test: diving no longer counts as "not under water", so the damage is applied (3 call sites) (was A1FBFF54)
+0060203C 1F2003D5
+// the dive gauge now shows the breath left, not the depth (was 01102E1E)
+00608740 ECF7D814
+// the hook routine, in the padding after the code
+03C46530 FD7BBEA9FD0300912A23AF978D000094
+03C46540 080140F9C801203789089852E90FA072
+03C46550 1F0109EAA1010054E00314AA09C7C897
+03C46560 0110281E0020211E4A0080526B008052
+03C46570 6AC18A1A00E4002F0F0000142A008052
+03C46580 00103C1E0C000014A12243BD2139211E
+03C46590 02902E1E2020221EA50000547F2600B9
+03C465A0 0A00805200E4002F030000148A008052
+03C465B0 00102C1EEA1300B9000740F9080040F9
+03C465C0 085140F900013FD60010231E0290221E
+03C465D0 612A40BD2000021FE00318AA85F93397
+03C465E0 EA1340B9EA030034692E40B92B2D0853
+03C465F0 4B0000352B0080527F010A6B20030054
+03C46600 296D141229210A2A692E00B989080090
+03C46610 295137915F05007160010054890C00B0
+03C46620 295522915F090071E0000054C90D00B0
+03C46630 293D1D915F0D007160000054690D0090
+03C46640 29391691E90F00F9E00314AAE1031FAA
+03C46650 E2630091E30180528400805205B33397
+03C46660 FD7BC2A8C0035FD6
+// the delay routine
+03C46670 FD7BB9A9FD030091E82701A9EA2F02A9
+03C46680 EC3703A9EE3F04A9F04705A9600340BD
+03C46690 8A7641F9AA0100B44A3941F96A0100B4
+03C466A0 4AAD41F92A0100B42678CF970110211E
+03C466B0 0068211E0150241E0078211EC855A852
+03C466C0 0101271E0008211EE82741A9EA2F42A9
+03C466D0 EC3743A9EE3F44A9F04745A9FD7BC7A8
+03C466E0 C0035FD6
+// the gauge routine
+03C466F0 2979281E6A0E40F96A0200B44A3941F9
+03C46700 2A0200B44AD940F9EA0100B4496D41B9
+03C46710 A90160360210211E0269221E0450241E
+03C46720 4278241EC955A8522401271E4208241E
+03C46730 436D43BD6018221E01102E1E2038201E
+03C46740 0108271700E4002F01102E1EFE072717
+// swim selector: a hit no longer ends the dive (the hearts are still taken, the dive goes on) (was A8031837: tbnz w8,#3,0x2b441bc)
+02B44148 82094414
+// the routine for it: while the dive flags of the player are set, the hit reaction is skipped
+03C46750 A8001836893A79393F051D724100005497F6BB177AF6BB17
+// swim selector: touching a wall or a ledge while diving no longer throws you out of the dive (the "step on" exit is skipped) (was E0010036)
+02B44470 0F000014
+// swim selector: the dive can be started again under water, not only when floating at the surface (was 68011036)
+02B44864 1F2003D5
+// the dive routine asks this one first: the water surface is read as it is now (it was the one recorded when the dive began), and with the dive key up, closer than 1.25 m to the surface, the dive ends (the body no longer hangs above the water)
+03C46770 090740F9290100B4291140F9E90000B4290941F9A90000B4217940BD2820201E4D000054293940BD882A40F9090140F9E9002037A12243BD2139211E02902E1E2020221E450000547F2600B9C0035FD6
+// swim selector: deep under water (2.5 m or more) the dive starts again by itself, for instance after a change of area (was E0000036: tbz w0,#0,0x2b44890)
+02B44874 57064414
+03C461D0 C003003768EA47B91F05007180030054690E40F9490300B42A3941F90A0300B44A2940F9CA0200B44A1140F98A0200B44A0940F94A0200B44A0540F90A0200B44A1140F9CA0100B44A0941F98A0100B4407940BD0820201E2D010054403940BD212143BD0038211E0190201E0020211E6B00005497F9BB178CF9BB1791F9BB17
+@stop

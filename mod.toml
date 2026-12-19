@@ -1,0 +1,10 @@
+#:schema https://longshot.magicbean.dev/schemas/mod.schema.json
+id = "edgemasterfr/realistic-dive"
+name = "Realistic Dive"
+version = "1.5.0"
+author = "EdgemasterFR"
+description = "A heavier, more realistic dive: Link keeps his momentum under water, sinks with his speed and rises back slowly."
+longDescription = "README.md"
+license = "MIT"
+sourceCode = "https://github.com/EdgemasterFR/realistic-dive"
+permissions = ["exefs"]
